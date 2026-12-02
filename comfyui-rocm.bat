@@ -81,11 +81,14 @@ if not exist "%PYTORCH_TUNABLEOP_CACHE_DIR%" (
 )
 
 :: Skip MIOpen and ROCBlas paths for gfx1100 (RDNA3) - not present atm
+:: MIOPEN_SYSTEM_DB_PATH is only set when that folder holds find-dbs, e.g. manually copied legacy dbs. Otherwise MIOpen uses its default location.
 if /I NOT "!GPU_ARCH!"=="gfx1100" (
-    set "MIOPEN_SYSTEM_DB_PATH=%~dp0python_env\Lib\site-packages\_rocm_sdk_devel\bin"
+    set "SDK_BIN=%~dp0python_env\Lib\site-packages\_rocm_sdk_devel\bin"
+    dir /b "!SDK_BIN!\gfx*.fdb.txt" >nul 2>&1 && set "MIOPEN_SYSTEM_DB_PATH=!SDK_BIN!"
     set "ROCBLAS_TENSILE_DB_PATH=%~dp0python_env\Lib\site-packages\_rocm_sdk_devel\bin\rocblas"
     set "ROCBLAS_TENSILE_LIBPATH=%~dp0python_env\Lib\site-packages\_rocm_sdk_devel\bin\rocblas\library"
 )
+
 :: ------------------------------------------------------------------------------------- ::
 
 :: ------------------- CHANGE THESE IF YOU KNOW WHAT YOU ARE DOING --------------------- ::
