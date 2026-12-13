@@ -144,6 +144,9 @@ echo [*] Checking Python dependencies...
 
 set "PYTHONNOUSERSITE=1"
 
+:: Update pip package silently
+"%PYTHON%" -m pip install --upgrade pip --quiet --no-warn-script-location --disable-pip-version-check >nul 2>&1
+
 :: Filter out torch/torchvision lines so pip never overwrites the pinned ROCm build
 :: On RDNA2 also filter comfy-kitchen, it comes from the fork below instead of the official build
 set "FILTER_PKGS=torch|torchvision|torchaudio"
