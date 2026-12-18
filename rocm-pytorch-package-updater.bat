@@ -72,6 +72,32 @@ echo %GREEN%[*]%RESET% Detected GPU architecture: %CYAN%!arch!%RESET%
 echo.
 
 :: -------------------------------------------------------
+:: 1b. Select package source (before anything is uninstalled)
+::     gfx942 / gfx950 use the legacy URL and have no choice.
+:: -------------------------------------------------------
+set "USE_LEGACY_URL=0"
+for %%G in (gfx942 gfx950) do (
+    if /I "!arch!"=="%%G" set "USE_LEGACY_URL=1"
+)
+
+set "REPO_URL=https://stable.repo.amd.com/rocm/whl-next/"
+set "REPO_NAME=stable"
+
+if !USE_LEGACY_URL!==0 (
+    echo %GREEN%[*]%RESET% Select package source for %CYAN%!arch!%RESET%:
+    echo     %CYAN%[1]%RESET% Stable  ^(default^)
+    echo     %CYAN%[2]%RESET% Nightly
+    choice /C 12 /T 5 /D 1 /N /M "Press 1 or 2 - Stable is auto-selected in 5 seconds: "
+    if errorlevel 2 (
+        set "REPO_URL=https://nightly.repo.amd.com/rocm/whl-next/"
+        set "REPO_NAME=nightly"
+    )
+    echo.
+    echo %GREEN%[*]%RESET% Package source: %CYAN%!REPO_NAME!%RESET%
+    echo.
+)
+
+:: -------------------------------------------------------
 :: 2. Build the uninstall list.
 :: -------------------------------------------------------
 echo %GREEN%[*]%RESET% Scanning current environment for ROCm/PyTorch packages...
@@ -95,11 +121,6 @@ echo.
 :: -------------------------------------------------------
 :: 3. Reinstall - same branching as install.bat:
 :: -------------------------------------------------------
-set "USE_LEGACY_URL=0"
-for %%G in (gfx942 gfx950) do (
-    if /I "!arch!"=="%%G" set "USE_LEGACY_URL=1"
-)
-
 if !USE_LEGACY_URL!==1 (
     echo %YELLOW%[*]%RESET% Using legacy URL for %CYAN%!arch!%RESET% - Not available in multi-arch yet
     echo %GREEN%[*]%RESET% Installing ROCm for !arch!...
@@ -111,8 +132,8 @@ if !USE_LEGACY_URL!==1 (
     .\python_env\python.exe -m pip install --no-cache-dir --index-url https://rocm.nightlies.amd.com/v2-staging/!arch!-dcgpu/ torch torchaudio torchvision %Q%
     if errorlevel 1 goto :update_failed
 ) else (
-    echo %GREEN%[*]%RESET% Using AMD stable repo for %CYAN%!arch!%RESET%
-    .\python_env\python.exe -m pip install "torch[device-!arch!]" "torchvision[device-!arch!]" torchaudio rocm-sdk-devel --no-cache-dir --pre --index-url https://stable.repo.amd.com/rocm/whl-next/ %Q%
+    echo %GREEN%[*]%RESET% Using AMD !REPO_NAME! repo for %CYAN%!arch!%RESET%
+    .\python_env\python.exe -m pip install "torch[device-!arch!]" "torchvision[device-!arch!]" torchaudio rocm-sdk-devel --no-cache-dir --pre --index-url !REPO_URL! %Q%
     if errorlevel 1 goto :update_failed
     echo %GREEN%[*]%RESET% Initializing rocm-sdk...
     .\python_env\Scripts\rocm-sdk init %Q%
