@@ -6,6 +6,8 @@
 
 # comfyui-rocm
 
+**English** | [Türkçe](README.tr.md)
+
 Windows-only version of ComfyUI that uses AMD's official ROCm and PyTorch libraries to achieve better performance on AMD GPUs.
 
 [includes auto-installation and popular performance-enhancing packages such as Triton, Sage Attention, Flash Attention, and bitsandbytes]
