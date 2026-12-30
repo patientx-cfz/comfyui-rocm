@@ -17,7 +17,7 @@ Windows-only version of ComfyUI that uses AMD's official ROCm and PyTorch librar
 
 # NEWS #
 
-* comfy-kitchen now support part of rdna1 family too. Namely, gfx1011 : `HBM2 Navi 12 (Pro 5600M, V520 and the BC-160 mining card)` and gfx1012 : `Navi 14 (RX 5300/5500 series, Pro W5500)`. They would get performance uplift with int8-int4 models and now don't have to use the [ComfyUI-INT8-Fast-ROCM](https://github.com/patientx/ComfyUI-INT8-Fast-ROCM) node anymore. So IF YOU HAVE ONE OF THESE NEWLY SUPPORTED GPUs update your comfyui with `comfyui-rocm-updater.bat` and delete the ComfyUI-INT8-Fast-ROCM folder from the custom_nodes if it is still there.
+* comfy-kitchen now support part of rdna1 family too. Namely, gfx1011 : `HBM2 Navi 12 (Pro 5600M, V520 and the BC-160 mining card)` and gfx1012 : `Navi 14 (RX 5300/5500 series, Pro W5500)`. They would get performance uplift with int8-int4 models and now don't have to use the [ComfyUI-INT8-Fast-ROCM](https://github.com/patientx/ComfyUI-INT8-Fast-ROCM) node anymore. So IF YOU HAVE ONE OF THESE NEWLY SUPPORTED GPUs update your comfyui with `comfyui-rocm-updater.bat` and if you already have ComfyUI-INT8-Fast-ROCM, comfyui-rocm-updater.bat removes it automatically. If it reports that it couldn't, close ComfyUI and delete the folder from custom_nodes.
 
 * The rdna2 only comfy-kitchen is now integrated into the installer and updater. Please use them instead of the manual method below. If you have updated recently it should already be automatically using that fork for rdna2 gpus.
 
