@@ -48,6 +48,9 @@ if /I "!GPU_ARCH:~0,6!"=="gfx120" set "IS_RDNA4_GPU=1"
 set "IS_RDNA2_GPU=0"
 if /I "!GPU_ARCH:~0,6!"=="gfx103" set "IS_RDNA2_GPU=1"
 
+:: Adding gfx1011 & gfx1012 to rdna2 category for custom comfy-kitchen
+for %%G in (gfx1011 gfx1012) do if /I "!GPU_ARCH!"=="%%G" set "IS_RDNA2_GPU=1"
+
 if "!GPU_ARCH!"=="" (
     echo %YELLOW%[WARN]%RESET% Could not detect GPU architecture.
 ) else (
