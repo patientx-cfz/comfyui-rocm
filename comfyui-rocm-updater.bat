@@ -117,6 +117,9 @@ if exist "%INSTALL_DIR%\detect_gpu.py" (
 set "IS_RDNA2=0"
 if /I "%ARCH:~0,6%"=="gfx103" set "IS_RDNA2=1"
 
+:: adding gfx1011 & gfx1012 to rdna2 for custom comfy-kitchen
+for %%G in (gfx1011 gfx1012) do if /I "%ARCH%"=="%%G" set "IS_RDNA2=1"
+
 echo [*] Updating tracked custom nodes...
 echo.
 
