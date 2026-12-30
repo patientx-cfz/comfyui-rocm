@@ -280,6 +280,9 @@ goto :install_requirements
 set "IS_RDNA2=0"
 if /I "!arch:~0,6!"=="gfx103" set "IS_RDNA2=1"
 
+:: add gfx1011 & gfx1012 to rdna2 as well for custom comfy-kitchen
+for %%G in (gfx1011 gfx1012) do if /I "!arch!"=="%%G" set "IS_RDNA2=1"
+
 :: Fix: AMD moved rocm_kpack.dll from _rocm_sdk_devel to _rocm_sdk_core in some builds
 if exist "python_env\Lib\site-packages\_rocm_sdk_core\bin\rocm_kpack.dll" (
     if not exist "python_env\Lib\site-packages\_rocm_sdk_devel\bin\rocm_kpack.dll" (
