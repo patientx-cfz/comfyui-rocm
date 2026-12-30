@@ -189,11 +189,16 @@ if not exist "detect_gpu.py" (
     exit /b 1
 )
 
-for /f "delims=" %%A in ('.\python_env\python.exe detect_gpu.py 2^>"%~dp0gpu_detect_debug.log"') do (
+set "arch="
+set "archs="
+for /f "delims=" %%A in ('.\python_env\python.exe detect_gpu.py --all 2^>"%~dp0gpu_detect_debug.log"') do (
     if not "%%A"=="" (
-        set "arch=%%A"
+        set "archs=%%A"
     )
 )
+
+:: The first architecture is the primary GPU
+for /f "tokens=1" %%A in ("!archs!") do set "arch=%%A"
 
 if "!arch!"=="" (
     echo %RED%[!]%RESET% GPU detection failed or unsupported GPU
@@ -255,8 +260,14 @@ if !UNSUPPORTED!==1 (
 )
 
 :: All other GPUs use AMD's stable repo index
-echo %GREEN%[*]%RESET% Using AMD stable repo for %CYAN%!arch!%RESET%
-.\python_env\python.exe -m pip install "torch[device-!arch!]" "torchvision[device-!arch!]" torchaudio rocm-sdk-devel --pre --index-url https://stable.repo.amd.com/rocm/whl-next/ --no-warn-script-location %Q%
+:: One device extra per architecture, so every discrete AMD GPU gets its kernels
+set "DEVICE_EXTRAS="
+for %%G in (!archs!) do (
+    if defined DEVICE_EXTRAS (set "DEVICE_EXTRAS=!DEVICE_EXTRAS!,device-%%G") else (set "DEVICE_EXTRAS=device-%%G")
+)
+
+echo %GREEN%[*]%RESET% Using AMD stable repo for %CYAN%!archs!%RESET%
+.\python_env\python.exe -m pip install "torch[!DEVICE_EXTRAS!]" "torchvision[!DEVICE_EXTRAS!]" torchaudio rocm-sdk-devel --pre --index-url https://stable.repo.amd.com/rocm/whl-next/ --no-warn-script-location %Q%
 if errorlevel 1 goto :install_failed
 
 echo %GREEN%[*]%RESET% Initializing rocm-sdk...
