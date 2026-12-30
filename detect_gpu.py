@@ -262,7 +262,22 @@ def match_gpu_to_gfx(gpu):
     
     return None, None, False
 
-def detect_gpu():
+def find_additional_archs(gpus, primary_gfx):
+    """Architectures of the remaining discrete GPUs that differ from the primary one."""
+    archs = []
+    for gpu in gpus:
+        if is_apu(gpu):
+            continue
+        gfx, arch_name, supported = match_gpu_to_gfx(gpu)
+        if gfx and supported and gfx != primary_gfx and gfx not in archs:
+            log(f"\nAdditional GPU: {gpu['name']}")
+            log(f"Architecture: {arch_name} ({gfx})")
+            archs.append(gfx)
+    return archs
+
+def detect_gpus():
+    """Return the gfx code of every supported AMD architecture in the system,
+    without duplicates. The first entry is the primary GPU."""
     log("Attempting to detect AMD GPU...")
     
     # Try different detection methods in order of preference
@@ -280,7 +295,7 @@ def detect_gpu():
     if not amd_gpus:
         log("No AMD GPU detected")
         log("If you have an AMD GPU, please ensure your drivers are installed.")
-        return None
+        return []
     
     # Process detected GPUs
     log(f"\nFound {len(amd_gpus)} AMD GPU(s):")
@@ -288,32 +303,35 @@ def detect_gpu():
         log(f"  - {gpu['name']}  [{gpu.get('pnp_id', 'no PNPDeviceID')}]")
     
     # Try to match to known architectures
-    for gpu in sorted(amd_gpus, key=is_apu):
+    candidates = sorted(amd_gpus, key=is_apu)
+    for index, gpu in enumerate(candidates):
         gfx, arch_name, supported = match_gpu_to_gfx(gpu)
         
         if gfx and supported:
             log(f"\nMatched GPU: {gpu['name']}")
             log(f"Architecture: {arch_name} ({gfx})")
             log("Status: SUPPORTED")
-            return gfx
+            return [gfx] + find_additional_archs(candidates[index + 1:], gfx)
         elif gfx and not supported:
             log(f"\nMatched GPU: {gpu['name']}")
             log(f"Architecture: {arch_name} ({gfx})")
             log("Status: NOT YET SUPPORTED - Coming in future updates")
-            return None
+            return []
     
     # If we found AMD GPUs but couldn't match them
     log("\nGPU(s) found but architecture could not be identified.")
     log("Only GCN, Vega, RDNA1, RDNA2, RDNA3, and RDNA4 architectures are supported.")
     log("Please check if your GPU is compatible with ROCm.")
-    return None
+    return []
 
 if __name__ == "__main__":
     try:
-        gfx = detect_gpu()
-        if gfx:
-            # ONLY thing allowed on stdout - install.bat's `for /f` captures this
-            print(gfx)
+        archs = detect_gpus()
+        if archs:
+            # ONLY thing allowed on stdout - the .bat files' `for /f` captures this.
+            # Default: the primary GPU's gfx code. --all: every architecture,
+            # space separated on one line, primary first.
+            print(" ".join(archs) if "--all" in sys.argv[1:] else archs[0])
             sys.exit(0)
         else:
             sys.exit(1)
