@@ -2056,6 +2056,8 @@ class Ideogram46(Ideogram4):
 
     latent_format = latent_formats.Ideogram46
 
+    supported_inference_dtypes = [torch.bfloat16, torch.float16, torch.float32]
+
 
 class Krea2(supported_models_base.BASE):
     unet_config = {
