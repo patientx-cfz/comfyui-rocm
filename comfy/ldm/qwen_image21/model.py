@@ -231,7 +231,7 @@ def block_causal_attention(segments, transformer_options={}, cache=None, block_i
             value = AttentionTensorContainer(v[:, :end].flatten(2))
             if i == len(segments) - 1:
                 del q, k, v
-            outs.append(optimized_attention(query, key, value, heads, mask=mask, transformer_options=transformer_options, preferred_attention=preferred_attention))
+            outs.append(optimized_attention(query, key, value, heads, mask=mask, transformer_options=transformer_options, preferred_attention=preferred_attention, causal=mask is not None))
         return torch.cat(outs, dim=1) if len(outs) > 1 else outs[0]
     return attn
 
